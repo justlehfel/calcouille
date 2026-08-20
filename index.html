@@ -1,20 +1,24 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Portfolio | Vision Moderne</title>
-    <!-- Importation de Tailwind CSS pour la structure fluide -->
+    <title>La Calcouille | Les Schmouteux</title>
+    <!-- Importation de Tailwind CSS pour la gestion des styles -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Polices modernes Google Fonts (Outfit pour les titres et nombres, Inter pour la lecture) -->
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;800&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Chart.js pour le graphique boursier -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Polices Google Fonts pour une typographie épurée -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     
     <style>
-        /* Variables de base et typographie */
+        /* Variables CSS de base pour l'arrière-plan et les effets de transparence (Glassmorphism) */
         :root {
             --bg-color: #050507;
             --glass-bg: rgba(255, 255, 255, 0.02);
             --glass-border: rgba(255, 255, 255, 0.05);
+            --finance-green: #23c55e;
+            --finance-red: #f87171;
         }
         
         body {
@@ -22,7 +26,7 @@
             color: #ffffff;
             font-family: 'Inter', sans-serif;
             overflow-x: hidden;
-            /* Empêcher le scroll horizontal causé par les animations */
+            /* Empêche le défilement horizontal causé par les sphères lumineuses */
             margin: 0;
             padding: 0;
         }
@@ -31,25 +35,26 @@
             font-family: 'Outfit', sans-serif;
         }
 
-        /* Texture granuleuse subtile pour un look premium et organique */
+        /* Effet de bruit visuel pour ajouter de la texture à l'arrière-plan */
         .noise-overlay {
             position: fixed;
             top: 0; left: 0; width: 100vw; height: 100vh;
             pointer-events: none;
             z-index: 9999;
-            opacity: 0.04;
+            opacity: 0.03;
             mix-blend-mode: overlay;
             background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
         }
 
-        /* Orbes d'arrière-plan avec animation fluide (Glows) */
+        /* Sphères lumineuses en arrière-plan avec animation fluide */
         .ambient-glow {
             position: fixed;
             border-radius: 50%;
             filter: blur(80px);
-            opacity: 0.4;
+            opacity: 0.3;
             animation: float 15s ease-in-out infinite alternate;
             z-index: 0;
+            pointer-events: none;
         }
         
         .glow-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: radial-gradient(circle, rgba(255,42,84,0.15) 0%, rgba(0,0,0,0) 70%); }
@@ -62,7 +67,7 @@
             100% { transform: translate(-5%, -5%) scale(0.9); }
         }
 
-        /* Utilitaires Glassmorphism exceptionnels */
+        /* Style pour les panneaux semi-transparents */
         .glass-panel {
             background: var(--glass-bg);
             backdrop-filter: blur(24px);
@@ -72,7 +77,7 @@
             border-radius: 24px;
         }
 
-        /* Animations spécifiques à la roulette et à l'interface */
+        /* Animation de rotation continue pour la roulette */
         .spin-idle {
             animation: spin-slow 40s linear infinite;
         }
@@ -81,16 +86,17 @@
             100% { transform: rotate(360deg); }
         }
 
+        /* Transition au survol des segments de la roulette */
         .path-hover {
             transition: stroke-width 0.3s cubic-bezier(0.4, 0, 0.2, 1), filter 0.3s ease;
         }
         
         .path-hover:hover {
-            stroke-width: 48; /* S'épaissit au survol */
+            stroke-width: 48; 
             cursor: pointer;
         }
 
-        /* Transitions de Page */
+        /* Transitions d'apparition lors du chargement de l'application */
         .page-enter {
             opacity: 0;
             transform: translateY(30px);
@@ -107,7 +113,7 @@
             transition: opacity 0.8s ease;
         }
 
-        /* Design du bouton de la Landing Page */
+        /* Style du bouton de la page d'accueil avec effet lumineux au survol */
         .btn-enter {
             position: relative;
             background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0));
@@ -129,7 +135,7 @@
             left: 100%;
         }
 
-        /* Apparition en cascade (Stagger) */
+        /* Apparition séquentielle des éléments */
         .stagger-item {
             opacity: 0;
             transform: translateY(20px);
@@ -139,133 +145,392 @@
             opacity: 1;
             transform: translateY(0);
         }
+
+        /* Animation flottante pour les cartes d'outils */
+        .tool-card {
+            animation: float-tool 6s ease-in-out infinite alternate;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .tool-card:hover {
+            transform: scale(1.02) translateY(-5px) !important;
+            box-shadow: 0 20px 40px -10px rgba(255,255,255,0.05);
+            animation-play-state: paused;
+        }
+
+        @keyframes float-tool {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(8px); }
+        }
+
+        /* Styles pour l'interface de type Google Finance */
+        .finance-tab {
+            color: #9aa0a6;
+            transition: all 0.2s;
+            cursor: pointer;
+            padding-bottom: 6px;
+            border-bottom: 3px solid transparent;
+        }
+        .finance-tab:hover {
+            color: white;
+        }
+        .finance-tab.active {
+            color: #8ab4f8;
+            border-bottom: 3px solid #8ab4f8;
+        }
+        
+        .stock-ticker-btn {
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .stock-ticker-btn.active {
+            background-color: rgba(255,255,255,0.1);
+            border-color: rgba(255,255,255,0.3);
+        }
     </style>
 </head>
 
 <body class="relative min-h-screen text-white antialiased flex flex-col justify-center items-center">
 
-    <!-- Effets ambiants globaux -->
+    <!-- Superposition de bruit et halos lumineux -->
     <div class="noise-overlay"></div>
     <div class="ambient-glow glow-1"></div>
     <div class="ambient-glow glow-2"></div>
     <div class="ambient-glow glow-3"></div>
 
+    <!-- Menu de navigation principal -->
+    <nav id="main-nav" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 glass-panel px-6 py-3 flex gap-4 md:gap-8 text-xs md:text-sm font-outfit uppercase tracking-widest hidden transition-all duration-700 opacity-0 translate-y-[-20px]">
+        <a href="#dashboard" class="hover:text-white text-gray-400 transition-colors">Portefeuille</a>
+        <a href="#outils" class="hover:text-white text-gray-400 transition-colors">Outils</a>
+        <a href="#radar" class="hover:text-white text-gray-400 transition-colors">Marchés</a>
+    </nav>
+
     <!-- ============================================== -->
-    <!-- LANDING PAGE (Page d'accueil de présentation)  -->
+    <!-- PAGE D'ACCUEIL                                 -->
     <!-- ============================================== -->
     <section id="landing-page" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#050507] transition-all duration-1000">
         <div class="text-center z-10 px-6">
-            <p class="uppercase tracking-[0.3em] text-xs md:text-sm text-gray-400 mb-4 animate-pulse">Fonds d'Investissement Privé</p>
+            <p class="uppercase tracking-[0.3em] text-xs md:text-sm text-gray-400 mb-4 animate-pulse">Investissement des Schmouteux</p>
             <h1 class="font-outfit text-5xl md:text-7xl font-bold tracking-tighter mb-8 bg-clip-text text-transparent bg-gradient-to-br from-white to-gray-500" style="text-shadow: 0 10px 30px rgba(255,255,255,0.1);">
-                L'Alliance
+                La Calcouille
             </h1>
             <button id="enter-btn" class="btn-enter font-outfit rounded-full px-10 py-4 text-sm md:text-base font-medium tracking-wide">
-                Initialiser le Tableau de Bord
+                Initialiser le système
             </button>
         </div>
     </section>
 
     <!-- ============================================== -->
-    <!-- MAIN DASHBOARD (Application Principale)        -->
+    <!-- TABLEAU DE BORD PRINCIPAL                      -->
     <!-- ============================================== -->
-    <main id="main-app" class="relative z-10 w-full max-w-6xl mx-auto px-4 py-12 md:py-20 flex flex-col items-center hidden page-enter">
+    <main id="main-app" class="relative z-10 w-full max-w-6xl mx-auto px-4 py-24 md:py-32 flex flex-col items-center hidden page-enter">
         
-        <!-- En-tête -->
-        <header class="w-full flex justify-between items-center mb-12 stagger-item">
-            <div class="font-outfit font-bold text-2xl tracking-tight flex items-center gap-2">
-                <div class="w-3 h-3 rounded-full bg-white animate-pulse"></div>
-                VISION
-            </div>
-            <div class="text-xs uppercase tracking-widest text-gray-500 border border-gray-800 rounded-full px-4 py-1.5 glass-panel">
-                Données en temps réel
-            </div>
-        </header>
-
-        <div class="relative w-full max-w-lg mx-auto flex flex-col items-center mb-16 stagger-item" style="transition-delay: 0.1s;">
-            <!-- Conteneur SVG pour la Roulette -->
-            <div class="relative w-[300px] h-[300px] md:w-[450px] md:h-[450px]">
-                
-                <!-- Le SVG sera injecté ici par JavaScript -->
-                <div id="roulette-container" class="w-full h-full absolute inset-0 spin-idle"></div>
-                
-                <!-- Cash Total au Milieu -->
-                <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                    <p class="text-gray-400 text-xs md:text-sm uppercase tracking-[0.2em] mb-1">Valeur Actuelle</p>
-                    <h2 id="total-cash-display" class="font-outfit text-3xl md:text-5xl font-bold tracking-tighter text-white drop-shadow-2xl">
-                        $0
-                    </h2>
+        <!-- SECTION 1 : ROULETTE ET RÉPARTITION -->
+        <section id="dashboard" class="w-full flex flex-col items-center scroll-mt-24">
+            
+            <header class="w-full flex justify-between items-center mb-12 stagger-item">
+                <div class="font-outfit font-bold text-2xl tracking-tight flex items-center gap-2">
+                    <div class="w-3 h-3 rounded-full bg-white animate-pulse"></div>
+                    LA CALCOUILLE
                 </div>
-                
-                <!-- Effet d'ombre interne subtil sur la roue -->
-                <div class="absolute inset-0 rounded-full shadow-[inset_0_0_50px_rgba(0,0,0,0.8)] pointer-events-none z-10"></div>
-            </div>
-        </div>
-
-        <div class="w-full stagger-item" style="transition-delay: 0.3s;">
-            <p class="text-center text-sm text-gray-500 mb-6 uppercase tracking-[0.15em] font-medium">Répartition du Capital</p>
-            <!-- Grille dynamique générée par JS -->
-            <div id="investors-grid" class="flex flex-wrap justify-center gap-4 md:gap-6">
-                <!-- Les cartes apparaîtront ici -->
-            </div>
-        </div>
-
-        <div class="w-full mt-16 md:mt-24 flex justify-center stagger-item" style="transition-delay: 0.5s;">
-            <div class="glass-panel px-8 md:px-12 py-6 flex flex-col items-center transform transition-transform hover:scale-[1.02]">
-                <p class="text-gray-400 text-xs md:text-sm uppercase tracking-[0.2em] mb-2">Performance Globale Depuis l'Origine</p>
-                <div class="flex items-end gap-4">
-                    <span id="roi-percentage" class="font-outfit text-5xl md:text-6xl font-bold tracking-tighter">
-                        0%
-                    </span>
-                    <span id="roi-icon" class="text-3xl mb-1 md:mb-2"></span>
+                <div class="text-xs uppercase tracking-widest text-gray-500 border border-gray-800 rounded-full px-4 py-1.5 glass-panel">
+                    Temps Réel
                 </div>
-                <p id="total-invested-display" class="text-gray-500 text-sm mt-3 font-medium">
-                    Investissement initial: $0
-                </p>
+            </header>
+
+            <!-- Conteneur pour le SVG de la roulette -->
+            <div class="relative w-full max-w-lg mx-auto flex flex-col items-center mb-10 stagger-item" style="transition-delay: 0.1s;">
+                <div class="relative w-[300px] h-[300px] md:w-[450px] md:h-[450px]">
+                    <!-- Injection du SVG via JavaScript -->
+                    <div id="roulette-container" class="w-full h-full absolute inset-0 spin-idle"></div>
+                    
+                    <!-- Affichage du montant total au centre -->
+                    <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                        <p class="text-gray-400 text-xs md:text-sm uppercase tracking-[0.2em] mb-1">Valeur Actuelle</p>
+                        <h2 id="total-cash-display" class="font-outfit text-3xl md:text-5xl font-bold tracking-tighter text-white drop-shadow-2xl">
+                            $0
+                        </h2>
+                    </div>
+                    
+                    <!-- Ombre interne pour la profondeur -->
+                    <div class="absolute inset-0 rounded-full shadow-[inset_0_0_50px_rgba(0,0,0,0.8)] pointer-events-none z-10"></div>
+                </div>
             </div>
-        </div>
+
+            <!-- SECTION CASH.TO -->
+            <div class="w-full max-w-2xl mx-auto mb-16 stagger-item glass-panel p-5 flex items-start gap-4 transition-transform hover:scale-[1.01]" style="transition-delay: 0.2s;">
+                <div class="w-12 h-12 rounded-xl bg-green-500/10 flex items-center justify-center border border-green-500/20 flex-shrink-0 mt-1">
+                    <!-- Logo représentant le FNB -->
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#23c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </div>
+                <div>
+                    <h3 class="font-outfit text-lg font-bold text-green-400 flex items-center gap-2 mb-1">
+                        FNB CASH.TO
+                        <span class="text-[10px] uppercase tracking-wider text-green-500/60 bg-green-500/10 px-2 py-0.5 rounded-full border border-green-500/20">Actif Suivi</span>
+                    </h3>
+                    <!-- Texte inséré dynamiquement par JavaScript -->
+                    <p id="cashto-description" class="text-gray-400 text-sm leading-relaxed"></p>
+                </div>
+            </div>
+
+            <div class="w-full stagger-item" style="transition-delay: 0.3s;">
+                <p class="text-center text-sm text-gray-500 mb-6 uppercase tracking-[0.15em] font-medium">Répartition des Investisseurs</p>
+                <!-- Grille des investisseurs générée par JavaScript -->
+                <div id="investors-grid" class="flex flex-wrap justify-center gap-4 md:gap-6">
+                </div>
+            </div>
+
+            <!-- Affichage de la performance globale -->
+            <div class="w-full mt-16 md:mt-24 flex justify-center stagger-item" style="transition-delay: 0.5s;">
+                <div class="glass-panel px-8 md:px-12 py-6 flex flex-col items-center transform transition-transform hover:scale-[1.02]">
+                    <p class="text-gray-400 text-xs md:text-sm uppercase tracking-[0.2em] mb-2">Performance Globale</p>
+                    <div class="flex items-end gap-4">
+                        <span id="roi-percentage" class="font-outfit text-5xl md:text-6xl font-bold tracking-tighter">
+                            0%
+                        </span>
+                        <span id="roi-icon" class="text-3xl mb-1 md:mb-2"></span>
+                    </div>
+                    <p id="total-invested-display" class="text-gray-500 text-sm mt-3 font-medium">
+                        Investissement initial : $0
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- BOÎTE À OUTILS DYNAMIQUES                      -->
+        <!-- ============================================== -->
+        <section id="outils" class="w-full mt-32 scroll-mt-24 stagger-item" style="transition-delay: 0.6s;">
+            <div class="flex items-center gap-4 mb-10">
+                <div class="h-[1px] flex-1 bg-gradient-to-r from-transparent to-gray-800"></div>
+                <h2 class="font-outfit text-2xl font-bold tracking-tight text-white uppercase">Boîte à Outils</h2>
+                <div class="h-[1px] flex-1 bg-gradient-to-l from-transparent to-gray-800"></div>
+            </div>
+
+            <!-- Grille sur 2 colonnes pour les outils -->
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 md:gap-8">
+                
+                <!-- Outil 1 : Simulateur d'Injection -->
+                <div class="glass-panel p-6 md:p-8 tool-card" style="animation-delay: 0s;">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-3 h-3 rounded-full bg-[#00F0FF] shadow-[0_0_10px_#00F0FF]"></div>
+                        <h3 class="font-outfit text-xl font-bold text-white">Injection de Capital</h3>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-6">Calculez la répartition idéale d'un nouveau montant selon les proportions actuelles du portefeuille.</p>
+                    
+                    <div class="mb-6">
+                        <label class="block text-xs uppercase tracking-widest text-gray-500 mb-2">Montant à injecter ($)</label>
+                        <input type="number" id="inject-input" class="w-full bg-black/40 border border-gray-800 rounded-lg px-4 py-3 text-white font-outfit text-lg focus:outline-none focus:border-[#00F0FF] transition-colors" placeholder="Ex: 5000">
+                    </div>
+                    <div id="inject-results" class="space-y-2 opacity-0 transition-opacity duration-500">
+                        <!-- Injection dynamique des résultats -->
+                    </div>
+                </div>
+
+                <!-- Outil 2 : Projections -->
+                <div class="glass-panel p-6 md:p-8 tool-card" style="animation-delay: -2s;">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-3 h-3 rounded-full bg-[#B224EF] shadow-[0_0_10px_#B224EF]"></div>
+                        <h3 class="font-outfit text-xl font-bold text-white">Projections Financières</h3>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-6">Simulez la croissance de votre portefeuille grâce aux intérêts composés sur une période donnée.</p>
+                    
+                    <div class="space-y-4 mb-6">
+                        <div>
+                            <label class="block text-xs uppercase tracking-widest text-gray-500 mb-2">Rendement annuel estimé (%)</label>
+                            <input type="number" id="yield-input" value="8" class="w-full bg-black/40 border border-gray-800 rounded-lg px-4 py-3 text-white font-outfit text-lg focus:outline-none focus:border-[#B224EF] transition-colors">
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-end mb-2">
+                                <label class="block text-xs uppercase tracking-widest text-gray-500">Durée (Années)</label>
+                                <span class="text-sm text-[#B224EF] font-bold" id="years-display">5 ans</span>
+                            </div>
+                            <input type="range" id="years-input" min="1" max="30" value="5" class="w-full accent-[#B224EF]">
+                        </div>
+                    </div>
+                    <div class="pt-4 border-t border-gray-800/50">
+                        <p class="text-gray-400 text-xs uppercase tracking-widest mb-1">Valeur Estimée</p>
+                        <p id="future-value-display" class="font-outfit text-3xl font-bold text-white drop-shadow-[0_0_15px_rgba(178,36,239,0.3)]">$0.00</p>
+                    </div>
+                </div>
+
+                <!-- Outil 3 : Impact des frais bancaires -->
+                <div class="glass-panel p-6 md:p-8 tool-card" style="animation-delay: -4s;">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-3 h-3 rounded-full bg-[#FFB000] shadow-[0_0_10px_#FFB000]"></div>
+                        <h3 class="font-outfit text-xl font-bold text-white">Impact des Frais Bancaires</h3>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-6">Comparez la croissance de votre capital autonome face à un fonds bancaire appliquant des frais de gestion sur 10 ans.</p>
+                    
+                    <div class="mb-6">
+                        <label class="block text-xs uppercase tracking-widest text-gray-500 mb-2">Frais de gestion annuels (%)</label>
+                        <input type="number" step="0.1" id="fee-input" value="2.0" class="w-full bg-black/40 border border-gray-800 rounded-lg px-4 py-3 text-white font-outfit text-lg focus:outline-none focus:border-[#FFB000] transition-colors" placeholder="Ex: 2.0">
+                    </div>
+                    <div class="pt-4 border-t border-gray-800/50 flex flex-col gap-2">
+                        <div class="flex justify-between">
+                            <span class="text-gray-400 text-sm">Gestion autonome (10 ans) :</span>
+                            <span id="fee-you-display" class="font-outfit font-bold text-white">$0.00</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400 text-sm">Avec gestion bancaire :</span>
+                            <span id="fee-bank-display" class="font-outfit font-bold text-gray-500">$0.00</span>
+                        </div>
+                        <div class="mt-2 text-xs text-[#FFB000] bg-[#FFB000]/10 p-2 rounded text-center border border-[#FFB000]/20">
+                            Frais totaux payés à la banque : <span id="fee-lost-display" class="font-bold">0$</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Outil 4 : Règle du 4% (Indépendance financière) -->
+                <div class="glass-panel p-6 md:p-8 tool-card" style="animation-delay: -6s;">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-3 h-3 rounded-full bg-[#FF2A54] shadow-[0_0_10px_#FF2A54]"></div>
+                        <h3 class="font-outfit text-xl font-bold text-white">Indépendance Financière (FIRE)</h3>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-6">Montant annuel pouvant être retiré de manière sécuritaire sans épuiser le capital initial (selon la règle des 4%).</p>
+                    
+                    <div class="flex flex-col items-center justify-center py-6 h-[100px]">
+                        <p class="text-gray-500 text-xs uppercase tracking-widest mb-2">Rente Annuelle Sécuritaire</p>
+                        <p id="fire-display" class="font-outfit text-4xl font-bold text-white drop-shadow-[0_0_15px_rgba(255,42,84,0.3)]">$0.00</p>
+                    </div>
+                    <p class="text-center text-gray-500 text-xs mt-4">Basé sur l'étude Trinity : un retrait de 4% ajusté annuellement à l'inflation.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- RADAR DES MARCHÉS                              -->
+        <!-- ============================================== -->
+        <section id="radar" class="w-full mt-32 mb-24 scroll-mt-24 stagger-item" style="transition-delay: 0.8s;">
+            <div class="flex items-center gap-4 mb-10">
+                <div class="h-[1px] flex-1 bg-gradient-to-r from-transparent to-gray-800"></div>
+                <h2 class="font-outfit text-2xl font-bold tracking-tight text-white uppercase">Radar des Marchés</h2>
+                <div class="h-[1px] flex-1 bg-gradient-to-l from-transparent to-gray-800"></div>
+            </div>
+            
+            <!-- Conteneur principal de type Google Finance -->
+            <div class="glass-panel p-6 md:p-8 w-full bg-[#111114]">
+                
+                <!-- Barre de sélection des actions -->
+                <div id="stock-tabs" class="flex flex-wrap gap-2 mb-8 pb-4 border-b border-gray-800">
+                    <!-- Génération dynamique des boutons boursiers -->
+                </div>
+
+                <!-- En-tête du graphique : nom, symbole et prix -->
+                <div class="flex flex-col md:flex-row md:justify-between md:items-start mb-6">
+                    <div>
+                        <h2 id="gf-name" class="text-2xl font-medium text-white mb-1">Nom de l'entreprise</h2>
+                        <p id="gf-ticker" class="text-sm text-gray-400 mb-4">SYMBOLE</p>
+                        
+                        <div class="flex items-baseline gap-2 mb-1">
+                            <span id="gf-price" class="text-4xl font-outfit font-medium text-white">0.00</span>
+                            <span id="gf-currency" class="text-lg text-gray-400 font-medium">USD</span>
+                        </div>
+                        
+                        <div class="flex items-center gap-3">
+                            <span id="gf-change" class="text-sm font-medium px-2 py-0.5 rounded flex items-center gap-1 bg-[#f87171]/20 text-[#f87171]">
+                                ↓ 0.00%
+                            </span>
+                            <span id="gf-change-abs" class="text-sm text-[#f87171]">-0.00 sur cette période</span>
+                        </div>
+                        <p id="gf-time" class="text-xs text-gray-500 mt-2">Dernière mise à jour : Temps réel depuis le marché</p>
+                    </div>
+
+                    <!-- Bouton de suivi fictif -->
+                    <button class="hidden md:flex mt-4 md:mt-0 items-center gap-2 px-4 py-2 rounded-full border border-gray-700 bg-white/5 hover:bg-white/10 text-sm font-medium transition-colors">
+                        <span>+</span> Suivre
+                    </button>
+                </div>
+
+                <!-- Sélection de la période -->
+                <div class="flex gap-4 md:gap-6 text-sm font-medium border-b border-gray-800 mb-6 overflow-x-auto no-scrollbar" id="timeframe-tabs">
+                    <button class="finance-tab active" data-period="1D">1D</button>
+                    <button class="finance-tab" data-period="5D">5D</button>
+                    <button class="finance-tab" data-period="1M">1M</button>
+                    <button class="finance-tab" data-period="6M">6M</button>
+                    <button class="finance-tab" data-period="YTD">YTD</button>
+                    <button class="finance-tab" data-period="1Y">1Y</button>
+                    <button class="finance-tab" data-period="5Y">5Y</button>
+                    <button class="finance-tab" data-period="Max">Max</button>
+                </div>
+
+                <!-- Conteneur du graphique Chart.js -->
+                <div class="relative h-[250px] md:h-[300px] w-full mb-8">
+                    <canvas id="gfChart"></canvas>
+                </div>
+
+                <!-- Grille des statistiques -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8 pt-6 border-t border-gray-800 text-sm">
+                    <div>
+                        <div class="flex justify-between mb-2"><span class="text-gray-400">Ouverture</span><span id="gf-stat-open" class="text-white">0.00</span></div>
+                        <div class="flex justify-between mb-2"><span class="text-gray-400">Haut</span><span id="gf-stat-high" class="text-white">0.00</span></div>
+                        <div class="flex justify-between"><span class="text-gray-400">Bas</span><span id="gf-stat-low" class="text-white">0.00</span></div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between mb-2"><span class="text-gray-400">Cap. boursière</span><span id="gf-stat-mcap" class="text-white">0.00T</span></div>
+                        <div class="flex justify-between mb-2"><span class="text-gray-400">Ratio C/B</span><span id="gf-stat-pe" class="text-white">0.00</span></div>
+                        <div class="flex justify-between"><span class="text-gray-400">Rend. div.</span><span id="gf-stat-div" class="text-white">-</span></div>
+                    </div>
+                    <!-- Espace vide pour l'alignement flex -->
+                    <div class="col-span-2 md:col-span-2 hidden md:block">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bloc de texte explicatif dynamique -->
+            <div class="mt-6 glass-panel p-6 border-l-4 border-l-[#8ab4f8]">
+                <h4 class="font-outfit text-[#8ab4f8] font-bold mb-2">Note d'investissement</h4>
+                <p id="radar-explication" class="text-gray-300 text-sm leading-relaxed whitespace-pre-line"></p>
+            </div>
+            
+        </section>
 
     </main>
 
     <script>
         /*
         ====================================================================================
-        🌟 BIBLIOTHÈQUE DE CONFIGURATION DYNAMIQUE 🌟
-        Modifiez les valeurs ci-dessous ! L'interface entière s'adaptera automatiquement,
-        les proportions de la roue se balanceront, et les couleurs seront appliquées.
+        CONFIGURATION GÉNÉRALE DES INVESTISSEMENTS
         ====================================================================================
         */
         const CONFIG = {
-            // 💰 Valeur Actuelle Totale (L'argent que vaut le groupe AUJOURD'HUI)
-            // Si cette valeur est > que la somme investie, le % en bas sera VERT (Profit)
-            // Si elle est <, le % sera ROUGE (Perte)
-            valeurActuelleTotale: 14250.80,
+            // Valeur actuelle totale du portefeuille
+            valeurActuelleTotale: 250.05,
 
-            // 👥 Les 5 Personnes (Noms, Montants investis au départ, et leurs Couleurs Néon)
+            // Liste des investisseurs avec leur mise initiale et leur couleur associée (Hex)
             investisseurs: [
-                { nom: "Félix",  montantInvesti: 2000, couleur: "#FF2A54" }, // Rose Néon / Rouge
-                { nom: "Émerik", montantInvesti: 3500, couleur: "#00F0FF" }, // Cyan Fluorescent
-                { nom: "Adam",   montantInvesti: 1500, couleur: "#B224EF" }, // Violet Profond
-                { nom: "Sasha",  montantInvesti: 2500, couleur: "#FFB000" }, // Or / Ambre
-                { nom: "Thomas", montantInvesti: 1000, couleur: "#00FF66" }  // Vert Éclatant
-            ]
+                { nom: "Félix",  montantInvesti: 250, couleur: "#FF2A54" },
+                { nom: "Émerik", montantInvesti: 0, couleur: "#00F0FF" },
+                { nom: "Adam",   montantInvesti: 0, couleur: "#B224EF" },
+                { nom: "Sasha",  montantInvesti: 0, couleur: "#FFB000" },
+                { nom: "Thomas", montantInvesti: 0, couleur: "#00FF66" }
+            ],
+            
+            // Texte explicatif pour la section CASH.TO
+            texteCashTo: "CASH.TO représente notre position sécuritaire. Nous conservons une portion de nos liquidités dans ce fonds négocié en bourse afin de générer un rendement stable d'environ 4 à 5 % sans subir la volatilité des marchés. Ces fonds restent disponibles pour des acquisitions stratégiques opportunes.",
+
+            // Liste des symboles boursiers à suivre dans le radar (Format Yahoo Finance)
+            // Exemples: AAPL, NVDA, TSLA. Pour le marché canadien, ajoutez .TO (ex: VFV.TO).
+            stocksASuivre: ["NVDA", "AAPL", "VFV.TO", "TSLA", "MSFT", "BTC-USD"],
+
+            // Texte explicatif sous le graphique boursier
+            texteExplicationRadar: "Liste de surveillance officielle du groupe.\n\nNous surveillons activement NVDA en raison de la force actuelle du secteur de l'intelligence artificielle, bien qu'une prudence soit de mise concernant sa valorisation. VFV sert de référence par rapport à l'indice S&P500. Le BTC est conservé pour son potentiel spéculatif asymétrique."
         };
         /* ================================================================================== */
 
-        // --- Utilitaires et Mathématiques ---
-
-        // Fonction pour formater l'argent (ex: $10,500.00)
+        // Formatage des montants en devise (USD)
         const formatMoney = (amount) => {
             return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
         };
 
-        // Calculs globaux basés sur la config
+        // Initialisation des variables globales
         const totalInvestissementInitial = CONFIG.investisseurs.reduce((acc, inv) => acc + inv.montantInvesti, 0);
         const profitOuPerteGlobal = CONFIG.valeurActuelleTotale - totalInvestissementInitial;
         const roiPourcentageGlobal = (profitOuPerteGlobal / totalInvestissementInitial) * 100;
 
-        // Fonction mathématique pour dessiner un arc (segment de beigne) en SVG proprement (anti-artefact)
+        // Fonction mathématique pour dessiner des arcs SVG fluides
         function describeArc(x, y, radius, startAngle, endAngle) {
-            // Conversion de polaire à cartésien (-90 pour commencer en haut)
+            // Conversion des coordonnées polaires en cartésiennes
             function polarToCartesian(centerX, centerY, radius, angleInDegrees) {
                 const angleInRadians = (angleInDegrees - 90) * Math.PI / 180.0;
                 return {
@@ -283,15 +548,16 @@
             ].join(" ");
         }
 
-        // --- Création et Injection Dynamique de l'Interface ---
-
         function initialiserDashboard() {
-            // 1. GÉNÉRER LA ROULETTE SVG
+            // Configuration de la description pour l'actif de base
+            document.getElementById('cashto-description').innerText = CONFIG.texteCashTo;
+
+            // 1. GÉNÉRATION DE LA ROULETTE (SVG)
             const rouletteContainer = document.getElementById('roulette-container');
             const svgSize = 500;
-            const radius = 200; // Rayon du beigne
+            const radius = 200;
             const center = svgSize / 2;
-            const gapDegrees = 2.5; // Espace stylisé entre chaque part
+            const gapDegrees = 2.5; // Espacement esthétique entre les segments
 
             const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
             svg.setAttribute("viewBox", `0 0 ${svgSize} ${svgSize}`);
@@ -299,12 +565,12 @@
 
             let currentAngle = 0;
 
-            CONFIG.investisseurs.forEach((inv, index) => {
-                // Proportion basée sur l'investissement initial
+            // Création des segments pour chaque investisseur
+            CONFIG.investisseurs.forEach((inv) => {
                 const proportion = inv.montantInvesti / totalInvestissementInitial;
                 const sliceAngle = proportion * 360;
 
-                // Création du path SVG s'il est assez grand pour exister
+                // Ignore les segments mathématiquement trop petits pour être affichés
                 if (sliceAngle > gapDegrees * 2) {
                     const startAngle = currentAngle + (gapDegrees / 2);
                     const endAngle = currentAngle + sliceAngle - (gapDegrees / 2);
@@ -315,11 +581,9 @@
                     path.setAttribute("d", d);
                     path.setAttribute("fill", "none");
                     path.setAttribute("stroke", inv.couleur);
-                    path.setAttribute("stroke-width", "40"); // Épaisseur de la roulette
-                    // Classes pour les transitions fluides et hover effect
+                    path.setAttribute("stroke-width", "40");
                     path.setAttribute("class", "path-hover");
                     path.setAttribute("stroke-linecap", "butt");
-                    // Ajout d'une lueur sur le path lui-même
                     path.setAttribute("filter", `drop-shadow(0 0 12px ${inv.couleur}60)`);
 
                     svg.appendChild(path);
@@ -328,24 +592,19 @@
             });
             rouletteContainer.appendChild(svg);
 
-            // 2. GÉNÉRER LES CARTES D'INVESTISSEURS
+            // 2. CRÉATION DES CARTES D'INVESTISSEURS
             const gridContainer = document.getElementById('investors-grid');
             CONFIG.investisseurs.forEach((inv) => {
                 const proportionPercent = ((inv.montantInvesti / totalInvestissementInitial) * 100).toFixed(1);
                 
-                // Valeur estimée de sa part dans le portfolio actuel
-                const proportionActuelle = (inv.montantInvesti / totalInvestissementInitial);
-                const valeurPartActuelle = CONFIG.valeurActuelleTotale * proportionActuelle;
-
                 const card = document.createElement('div');
                 card.className = "glass-panel flex items-center justify-between p-4 w-full sm:w-[calc(50%-12px)] lg:w-[calc(33%-16px)] relative overflow-hidden group hover:bg-white/5 transition-colors duration-300";
                 
-                // Lueur latérale de la couleur de la personne
                 card.innerHTML = `
                     <div class="absolute left-0 top-0 bottom-0 w-1 transition-all duration-300 group-hover:w-2" style="background-color: ${inv.couleur}; box-shadow: 0 0 15px ${inv.couleur}"></div>
                     <div class="pl-3 flex-1">
                         <h3 class="font-outfit font-bold text-lg" style="color: ${inv.couleur}">${inv.nom}</h3>
-                        <p class="text-gray-400 text-xs mt-0.5">Investi: ${formatMoney(inv.montantInvesti)}</p>
+                        <p class="text-gray-400 text-xs mt-0.5">Investissement : ${formatMoney(inv.montantInvesti)}</p>
                     </div>
                     <div class="text-right">
                         <p class="font-outfit font-bold text-xl">${proportionPercent}%</p>
@@ -355,40 +614,411 @@
                 gridContainer.appendChild(card);
             });
 
-            // 3. CONFIGURER LE FOOTER GLOBAL (ROI)
+            // 3. AFFICHAGE DU RENDEMENT GLOBAL
             const roiDisplay = document.getElementById('roi-percentage');
             const roiIcon = document.getElementById('roi-icon');
             const isPositive = roiPourcentageGlobal >= 0;
             
-            // Formatage esthétique du pourcentage
             const formattedRoi = Math.abs(roiPourcentageGlobal).toFixed(2) + '%';
             
             roiDisplay.innerText = (isPositive ? '+' : '-') + formattedRoi;
             roiIcon.innerHTML = isPositive ? '↗' : '↘';
             
+            // Ajout des classes Tailwind en fonction du profit ou de la perte
             if (isPositive) {
-                // Vert moderne, pas le vert basique
-                roiDisplay.classList.add('text-[#00FF66]', 'drop-shadow-[0_0_20px_rgba(0,255,102,0.4)]');
-                roiIcon.classList.add('text-[#00FF66]');
+                roiDisplay.classList.add('text-[#23c55e]', 'drop-shadow-[0_0_20px_rgba(35,197,94,0.4)]');
+                roiIcon.classList.add('text-[#23c55e]');
             } else {
-                // Rouge intense moderne
-                roiDisplay.classList.add('text-[#FF2A54]', 'drop-shadow-[0_0_20px_rgba(255,42,84,0.4)]');
-                roiIcon.classList.add('text-[#FF2A54]');
+                roiDisplay.classList.add('text-[#f87171]', 'drop-shadow-[0_0_20px_rgba(248,113,113,0.4)]');
+                roiIcon.classList.add('text-[#f87171]');
             }
 
-            document.getElementById('total-invested-display').innerText = `Investissement Collectif Initial: ${formatMoney(totalInvestissementInitial)}`;
+            document.getElementById('total-invested-display').innerText = `Capital initial : ${formatMoney(totalInvestissementInitial)}`;
         }
 
-        // --- Animations et Logique de Transition ---
+        function initialiserOutils() {
+            // --- Outil 1 : Simulateur d'Injection ---
+            const injectInput = document.getElementById('inject-input');
+            const injectResults = document.getElementById('inject-results');
+            
+            injectInput.addEventListener('input', (e) => {
+                const amount = parseFloat(e.target.value);
+                if (isNaN(amount) || amount <= 0) {
+                    injectResults.style.opacity = '0'; // Masquer si vide
+                    return;
+                }
+                
+                injectResults.innerHTML = '';
+                CONFIG.investisseurs.forEach(inv => {
+                    const proportion = inv.montantInvesti / totalInvestissementInitial;
+                    const share = amount * proportion;
+                    
+                    const row = document.createElement('div');
+                    row.className = "flex justify-between items-center p-2 rounded bg-white/5 border border-white/5";
+                    row.innerHTML = `
+                        <div class="flex items-center gap-2">
+                            <div class="w-2 h-2 rounded-full" style="background-color: ${inv.couleur}; box-shadow: 0 0 8px ${inv.couleur}"></div>
+                            <span class="text-sm text-gray-300">${inv.nom}</span>
+                        </div>
+                        <span class="font-outfit font-bold" style="color: ${inv.couleur}">${formatMoney(share)}</span>
+                    `;
+                    injectResults.appendChild(row);
+                });
+                injectResults.style.opacity = '1';
+            });
 
-        // Fonction pour animer les chiffres (compteur fluide)
+            // --- Outil 2 : Calculateur d'Intérêts Composés ---
+            const yieldInput = document.getElementById('yield-input');
+            const yearsInput = document.getElementById('years-input');
+            const yearsDisplay = document.getElementById('years-display');
+            const futureValueDisplay = document.getElementById('future-value-display');
+
+            const calculateFutureValue = () => {
+                const rate = parseFloat(yieldInput.value) / 100;
+                const years = parseInt(yearsInput.value);
+                yearsDisplay.innerText = `${years} an${years > 1 ? 's' : ''}`;
+                
+                if (isNaN(rate) || isNaN(years)) return;
+                
+                // Formule standard des intérêts composés
+                const futureValue = CONFIG.valeurActuelleTotale * Math.pow(1 + rate, years);
+                futureValueDisplay.innerText = formatMoney(futureValue);
+                
+                // Synchronisation avec l'outil d'analyse des frais
+                calculateFeesValue(rate);
+            };
+
+            yieldInput.addEventListener('input', calculateFutureValue);
+            yearsInput.addEventListener('input', calculateFutureValue);
+            
+            // --- Outil 3 : Impact des Frais Bancaires ---
+            const feeInput = document.getElementById('fee-input');
+            const feeYouDisplay = document.getElementById('fee-you-display');
+            const feeBankDisplay = document.getElementById('fee-bank-display');
+            const feeLostDisplay = document.getElementById('fee-lost-display');
+
+            const calculateFeesValue = (baseRate) => {
+                const feePercent = parseFloat(feeInput.value) / 100;
+                if (isNaN(feePercent)) return;
+
+                const valYou = CONFIG.valeurActuelleTotale * Math.pow(1 + baseRate, 10);
+                const valBank = CONFIG.valeurActuelleTotale * Math.pow(1 + (baseRate - feePercent), 10);
+                const lost = valYou - valBank;
+
+                feeYouDisplay.innerText = formatMoney(valYou);
+                feeBankDisplay.innerText = formatMoney(valBank);
+                feeLostDisplay.innerText = formatMoney(lost);
+            };
+            
+            feeInput.addEventListener('input', () => {
+                const rate = parseFloat(yieldInput.value) / 100 || 0.08;
+                calculateFeesValue(rate);
+            });
+
+            // --- Outil 4 : Règle du 4% (Indépendance financière) ---
+            // Taux de retrait sécuritaire basé sur la valeur actuelle
+            const safeWithdraw = CONFIG.valeurActuelleTotale * 0.04;
+            document.getElementById('fire-display').innerText = formatMoney(safeWithdraw) + " / an";
+
+            // Déclenchement du premier calcul à l'initialisation
+            calculateFutureValue();
+        }
+
+        let gfChart = null; // Référence au graphique pour permettre sa mise à jour
+        let currentTicker = CONFIG.stocksASuivre[0];
+
+        // Fonction pour formater les grands nombres
+        const formatLargeNumber = (num) => {
+            if (!num) return '-';
+            if (num >= 1e12) return (num / 1e12).toFixed(2) + 'T';
+            if (num >= 1e9) return (num / 1e9).toFixed(2) + 'B';
+            if (num >= 1e6) return (num / 1e6).toFixed(2) + 'M';
+            return num.toString();
+        };
+
+        // Fonction asynchrone pour récupérer les VRAIES données boursières de Yahoo Finance
+        async function fetchYahooData(ticker, periodCode) {
+            // Configuration des paramètres selon la période sélectionnée
+            const params = {
+                '1D': { range: '1d', interval: '5m' },
+                '5D': { range: '5d', interval: '15m' },
+                '1M': { range: '1mo', interval: '1d' },
+                '6M': { range: '6mo', interval: '1d' },
+                'YTD': { range: 'ytd', interval: '1d' },
+                '1Y': { range: '1y', interval: '1d' },
+                '5Y': { range: '5y', interval: '1wk' },
+                'Max': { range: 'max', interval: '1mo' }
+            };
+            const conf = params[periodCode];
+            
+            const chartUrl = `https://query2.finance.yahoo.com/v8/finance/chart/${ticker}?range=${conf.range}&interval=${conf.interval}`;
+            const quoteUrl = `https://query2.finance.yahoo.com/v7/finance/quote?symbols=${ticker}`;
+
+            // Utilisation de proxys pour contourner les restrictions CORS du navigateur
+            const proxies = [
+                { url: 'https://api.allorigins.win/get?url=', type: 'envelope' },
+                { url: 'https://api.codetabs.com/v1/proxy?quest=', type: 'raw' }
+            ];
+
+            let chartData = null;
+            let quoteData = null;
+
+            for (let proxy of proxies) {
+                try {
+                    const fetchWithTimeout = (url, timeout = 5000) => {
+                        return Promise.race([
+                            fetch(url),
+                            new Promise((_, reject) => setTimeout(() => reject(new Error('Délai d\'attente dépassé')), timeout))
+                        ]);
+                    };
+
+                    // Requêtes séparées pour le graphique et les cotations 
+                    // afin d'éviter un échec global si seul l'un des deux est bloqué.
+                    if (!chartData) {
+                        const chartRes = await fetchWithTimeout(proxy.url + encodeURIComponent(chartUrl));
+                        if (chartRes.ok) {
+                            const json = await chartRes.json();
+                            chartData = proxy.type === 'envelope' ? JSON.parse(json.contents) : json;
+                        }
+                    }
+
+                    if (!quoteData) {
+                        const quoteRes = await fetchWithTimeout(proxy.url + encodeURIComponent(quoteUrl));
+                        if (quoteRes.ok) {
+                            const json = await quoteRes.json();
+                            quoteData = proxy.type === 'envelope' ? JSON.parse(json.contents) : json;
+                        }
+                    }
+
+                    if (chartData?.chart?.result) {
+                        break; 
+                    }
+                } catch (e) {
+                    console.warn(`Le proxy ${proxy.url} a échoué. Essai du serveur relais suivant...`);
+                }
+            }
+
+            // Force une erreur claire si aucune donnée n'est récupérée
+            if (!chartData || !chartData.chart || !chartData.chart.result) {
+                console.error("Impossible de récupérer les données boursières pour le moment.");
+                return null; 
+            }
+
+            try {
+                const result = chartData.chart.result[0];
+                const meta = result.meta;
+                const quote = (quoteData && quoteData.quoteResponse && quoteData.quoteResponse.result.length > 0) 
+                    ? quoteData.quoteResponse.result[0] 
+                    : {}; // Solution de repli si la cotation spécifique est indisponible
+
+                let rawPrices = result.indicators.quote[0].close;
+                let rawTimes = result.timestamp;
+                
+                let cleanPrices = [];
+                let cleanLabels = [];
+                
+                // Nettoyage des données temporelles et des valeurs nulles
+                for(let i=0; i<rawPrices.length; i++) {
+                    if(rawPrices[i] !== null) {
+                        cleanPrices.push(rawPrices[i]);
+                        let date = new Date(rawTimes[i] * 1000);
+                        
+                        // Formatage de la date selon la période (intrajournalière ou macro)
+                        let label = (periodCode === '1D' || periodCode === '5D') 
+                            ? date.toLocaleTimeString('fr-FR', {hour: 'numeric', minute:'2-digit'})
+                            : date.toLocaleDateString('fr-FR', {month: 'short', day: 'numeric', year: periodCode === 'Max' || periodCode === '5Y' ? 'numeric' : undefined});
+                        cleanLabels.push(label);
+                    }
+                }
+
+                return { 
+                    data: cleanPrices, 
+                    labels: cleanLabels, 
+                    firstPriceData: cleanPrices[0], 
+                    // Utilisation des métadonnées comme solution de repli
+                    lastPrice: quote.regularMarketPrice || meta.regularMarketPrice || cleanPrices[cleanPrices.length - 1],
+                    currency: quote.currency || meta.currency || 'USD',
+                    longName: quote.longName || quote.shortName || meta.symbol || ticker,
+                    open: quote.regularMarketOpen || null,
+                    dayHigh: quote.regularMarketDayHigh || null,
+                    dayLow: quote.regularMarketDayLow || null,
+                    marketCap: quote.marketCap || null,
+                    peRatio: quote.trailingPE || null,
+                    divYield: quote.dividendYield || null
+                };
+            } catch (err) {
+                console.error("Erreur lors de l'analyse des données reçues :", err);
+                return null;
+            }
+        }
+
+        async function renderGoogleFinanceChart(ticker, periodCode) {
+            const ctx = document.getElementById('gfChart').getContext('2d');
+            
+            // Indication visuelle du chargement
+            if(gfChart) document.getElementById('gfChart').style.opacity = '0.3';
+            document.getElementById('gf-price').innerText = "...";
+            document.getElementById('gf-change').innerText = "Chargement";
+            
+            // Appel à l'API via notre fonction asynchrone
+            const stockData = await fetchYahooData(ticker, periodCode);
+            
+            // Restauration de l'opacité après le chargement
+            document.getElementById('gfChart').style.opacity = '1';
+
+            if(!stockData) {
+                document.getElementById('gf-price').innerText = "ERR";
+                document.getElementById('gf-change').innerText = "Limite API";
+                return;
+            }
+            
+            // Détermination de la tendance (hausse ou baisse)
+            const diff = stockData.lastPrice - stockData.firstPriceData;
+            const isUp = diff >= 0;
+            const pct = (diff / stockData.firstPriceData) * 100;
+            const mainColor = isUp ? '#23c55e' : '#f87171'; 
+            
+            // Création d'un dégradé sous la courbe
+            let gradient = ctx.createLinearGradient(0, 0, 0, 300);
+            if(isUp) {
+                gradient.addColorStop(0, 'rgba(35, 197, 94, 0.2)');
+                gradient.addColorStop(1, 'rgba(35, 197, 94, 0)');
+            } else {
+                gradient.addColorStop(0, 'rgba(248, 113, 113, 0.2)');
+                gradient.addColorStop(1, 'rgba(248, 113, 113, 0)');
+            }
+
+            // Suppression de l'ancien graphique
+            if(gfChart) gfChart.destroy(); 
+            
+            gfChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: stockData.labels,
+                    datasets: [{
+                        data: stockData.data,
+                        borderColor: mainColor,
+                        borderWidth: 2,
+                        backgroundColor: gradient,
+                        fill: true,
+                        pointRadius: 0,
+                        pointHoverRadius: 4,
+                        tension: 0.1 
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#303134',
+                            titleFont: { family: "'Inter', sans-serif" },
+                            bodyFont: { family: "'Inter', sans-serif" },
+                            displayColors: false,
+                            callbacks: {
+                                label: function(context) { return stockData.currency + ' $' + context.parsed.y.toFixed(2); }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { display: false }, 
+                        y: {
+                            position: 'right',
+                            grid: { color: 'rgba(255, 255, 255, 0.05)', drawBorder: false },
+                            ticks: {
+                                color: '#9aa0a6',
+                                font: { family: "'Inter', sans-serif", size: 11 },
+                                callback: function(value) { return value.toFixed(2); }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Mise à jour des valeurs dans l'interface HTML
+            document.getElementById('gf-name').innerText = stockData.longName;
+            document.getElementById('gf-ticker').innerText = `${ticker}`;
+            document.getElementById('gf-price').innerText = stockData.lastPrice.toFixed(2);
+            document.getElementById('gf-currency').innerText = stockData.currency;
+            
+            const changePill = document.getElementById('gf-change');
+            const changeAbs = document.getElementById('gf-change-abs');
+            
+            changePill.innerText = `${isUp ? '↑' : '↓'} ${Math.abs(pct).toFixed(2)}%`;
+            changeAbs.innerText = `${isUp ? '+' : ''}${diff.toFixed(2)} sur cette période`;
+            
+            // Ajustement des couleurs selon la tendance
+            if(isUp) {
+                changePill.className = "text-sm font-medium px-2 py-0.5 rounded flex items-center gap-1 bg-[#23c55e]/20 text-[#23c55e]";
+                changeAbs.className = "text-sm text-[#23c55e]";
+            } else {
+                changePill.className = "text-sm font-medium px-2 py-0.5 rounded flex items-center gap-1 bg-[#f87171]/20 text-[#f87171]";
+                changeAbs.className = "text-sm text-[#f87171]";
+            }
+
+            // Mise à jour des statistiques inférieures avec des valeurs par défaut si absentes
+            document.getElementById('gf-stat-open').innerText = stockData.open ? stockData.open.toFixed(2) : '-';
+            document.getElementById('gf-stat-high').innerText = stockData.dayHigh ? stockData.dayHigh.toFixed(2) : '-';
+            document.getElementById('gf-stat-low').innerText = stockData.dayLow ? stockData.dayLow.toFixed(2) : '-';
+            document.getElementById('gf-stat-mcap').innerText = formatLargeNumber(stockData.marketCap);
+            document.getElementById('gf-stat-pe').innerText = stockData.peRatio ? stockData.peRatio.toFixed(2) : '-';
+            document.getElementById('gf-stat-div').innerText = stockData.divYield ? (stockData.divYield).toFixed(2) + '%' : '-';
+        }
+
+        function initialiserRadar() {
+            // Insertion du texte explicatif de la configuration
+            document.getElementById('radar-explication').innerText = CONFIG.texteExplicationRadar;
+
+            const tabsContainer = document.getElementById('stock-tabs');
+            
+            // Génération des boutons pour chaque action configurée
+            CONFIG.stocksASuivre.forEach((ticker, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `stock-ticker-btn px-4 py-1.5 rounded-full border text-sm font-medium ${idx === 0 ? 'active text-white border-white/30' : 'text-gray-400 border-gray-800'}`;
+                btn.innerText = ticker;
+                
+                btn.addEventListener('click', () => {
+                    // Réinitialisation des styles des boutons
+                    document.querySelectorAll('.stock-ticker-btn').forEach(b => {
+                        b.classList.remove('active', 'text-white', 'border-white/30');
+                        b.classList.add('text-gray-400', 'border-gray-800');
+                    });
+                    
+                    // Activation du bouton sélectionné
+                    btn.classList.add('active', 'text-white', 'border-white/30');
+                    btn.classList.remove('text-gray-400', 'border-gray-800');
+                    
+                    currentTicker = ticker;
+                    const activePeriod = document.querySelector('.finance-tab.active').dataset.period;
+                    renderGoogleFinanceChart(currentTicker, activePeriod);
+                });
+                
+                tabsContainer.appendChild(btn);
+            });
+
+            // Événements pour la sélection des périodes de temps
+            document.querySelectorAll('.finance-tab').forEach(tab => {
+                tab.addEventListener('click', (e) => {
+                    document.querySelectorAll('.finance-tab').forEach(t => t.classList.remove('active'));
+                    e.target.classList.add('active');
+                    renderGoogleFinanceChart(currentTicker, e.target.dataset.period);
+                });
+            });
+
+            // Premier affichage du graphique
+            renderGoogleFinanceChart(currentTicker, '1D');
+        }
+
+        // Fonction d'animation pour l'incrémentation des nombres
         function animateValue(obj, start, end, duration, isCurrency = false) {
             let startTimestamp = null;
             const step = (timestamp) => {
                 if (!startTimestamp) startTimestamp = timestamp;
                 const progress = Math.min((timestamp - startTimestamp) / duration, 1);
                 
-                // Ease out expo formula for premium feel
+                // Ralentissement progressif de l'animation à l'approche de la fin
                 const easeOut = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
                 
                 const currentVal = start + (end - start) * easeOut;
@@ -401,41 +1031,48 @@
             window.requestAnimationFrame(step);
         }
 
-        // Écouteur pour le bouton de la Landing Page
+        // Gestion de l'entrée depuis la page d'accueil
         document.getElementById('enter-btn').addEventListener('click', () => {
             const landing = document.getElementById('landing-page');
             const mainApp = document.getElementById('main-app');
+            const mainNav = document.getElementById('main-nav');
             
-            // 1. Fondre la landing page
+            // Disparition progressive de la page de couverture
             landing.classList.add('fade-out');
             
-            // 2. Préparer et révéler le main app
             setTimeout(() => {
                 landing.style.display = 'none';
                 mainApp.classList.remove('hidden');
                 
-                // Petit délai pour laisser le temps au navigateur de rendre (pour l'animation CSS)
                 setTimeout(() => {
                     mainApp.classList.add('page-enter-active');
                     
-                    // Générer le DOM du dashboard
+                    // Initialisation des modules après la transition
                     initialiserDashboard();
+                    initialiserOutils();
+                    initialiserRadar();
 
-                    // Animer le cash total
+                    // Affichage progressif du menu de navigation
+                    mainNav.classList.remove('hidden');
+                    setTimeout(() => {
+                        mainNav.classList.remove('opacity-0', 'translate-y-[-20px]');
+                    }, 50);
+
+                    // Animation du compteur principal
                     const cashElement = document.getElementById('total-cash-display');
                     animateValue(cashElement, 0, CONFIG.valeurActuelleTotale, 2500, true);
 
-                    // Animer l'apparition séquentielle des éléments (Staggering)
+                    // Apparition en cascade des éléments de la page
                     const staggerItems = document.querySelectorAll('.stagger-item');
                     staggerItems.forEach((item, index) => {
                         setTimeout(() => {
                             item.classList.add('visible');
-                        }, index * 200 + 100); // Délai en cascade
+                        }, index * 150 + 100); 
                     });
 
                 }, 50);
 
-            }, 800); // Attend que l'opacité tombe
+            }, 800); 
         });
     </script>
 </body>
